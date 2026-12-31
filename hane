@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هل تعرفني؟ 🎆</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 2s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 32px 26px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5),
+                0 0 80px rgba(108, 92, 231, 0.15);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.45s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .emoji-big {
+    font-size: 58px;
+    text-align: center;
+    margin-bottom: 10px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ffd166, #ff8c42);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 15px;
+    margin-bottom: 22px;
+    line-height: 1.7;
+  }
+  .subtitle strong { color: #ffd166; }
+
+  /* Inputs */
+  .input {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    font-family: inherit;
+    margin-bottom: 14px;
+    transition: all 0.2s;
+  }
+  .input:focus {
+    outline: none;
+    border-color: #ffd166;
+    background: rgba(255,209,102,0.08);
+  }
+  .input::placeholder { color: rgba(255,255,255,0.4); }
+
+  .label {
+    display: block;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    margin: 8px 0 18px;
+    line-height: 1.6;
+  }
+
+  .tiny {
+    text-align: center;
+    color: rgba(255,255,255,0.45);
+    font-size: 13px;
+    margin-top: 16px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: inherit;
+    text-align: center;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, #ffd166, #ff8c42);
+    color: #1a1a2e;
+    box-shadow: 0 8px 25px rgba(255, 140, 66, 0.4);
+  }
+  .btn.primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(255, 140, 66, 0.55);
+  }
+  .btn.primary:active { transform: translateY(-1px); }
+
+  .btn.ghost {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    margin-top: 10px;
+  }
+  .btn.ghost:hover { background: rgba(255, 255, 255, 0.15); }
+
+  .btn.green {
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    color: #fff;
+    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.35);
+    margin-top: 10px;
+  }
+  .btn.green:hover { transform: translateY(-3px); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+  .btn-row .btn { flex: 1; margin-top: 0; }
+
+  /* Progress */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 8px;
+  }
+  .topbar .score-live { color: #ffd166; font-weight: 700; }
+
+  .progress {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffd166, #ff8c42);
+    border-radius: 50px;
+    transition: width 0.4s ease;
+  }
+
+  /* Question */
+  .question {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    min-height: 56px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 11px; }
+
+  .option {
+    width: 100%;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    color: #fff;
+    font-size: 16px;
+    text-align: right;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .option:hover:not(:disabled) {
+    background: rgba(255, 209, 102, 0.15);
+    border-color: #ffd166;
+    transform: translateX(-5px);
+  }
+  .option:disabled { cursor: default; }
+
+  .option.correct {
+    background: rgba(6, 214, 160, 0.28);
+    border-color: #06d6a0;
+    color: #a8f5e0;
+    animation: pop 0.35s ease;
+  }
+  .option.wrong {
+    background: rgba(239, 71, 111, 0.28);
+    border-color: #ef476f;
+    color: #ffb8cb;
+    animation: shake 0.4s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Creator options */
+  .options-creator {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .opt-row input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    accent-color: #ffd166;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .opt-row .input { margin-bottom: 0; }
+
+  /* Result */
+  .result-emoji { font-size: 68px; text-align: center; margin-bottom: 6px; }
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: conic-gradient(#ffd166 0deg, #ff8c42 0deg, rgba(255,255,255,0.1) 0deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    background: #1a1a3e;
+  }
+  .score-inner { position: relative; z-index: 1; text-align: center; }
+  .score-num { font-size: 34px; font-weight: 800; color: #ffd166; }
+  .score-total { font-size: 13px; color: rgba(255,255,255,0.6); }
+
+  .result-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #ffd166;
+  }
+  .result-msg {
+    text-align: center;
+    color: rgba(255,255,255,0.8);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+
+  .link-box {
+    font-size: 12px;
+    resize: none;
+    direction: ltr;
+    text-align: left;
+    font-family: monospace;
+    min-height: 90px;
+    line-height: 1.5;
+    word-break: break-all;
+  }
+
+  .confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 18px; }
+    h1 { font-size: 24px; }
+    .question { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="card" id="app">
+
+  <!-- 🏠 شاشة الترحيب -->
+  <div class="screen active" id="welcome">
+    <div class="emoji-big">🎆</div>
+    <h1>هل تعرفني؟</h1>
+    <p class="subtitle">
+      اكتب 15 سؤالاً عنك، شاركهم مع أصدقائك، وشوف مين يعرفك فعلاً! 🎊
+    </p>
+    <button class="btn primary" id="createBtn">✏️ أنشئ اختبارك</button>
+    <p class="tiny">أو افتح رابط اختبار وصلك من صديق مباشرة 👆</p>
+  </div>
+
+  <!-- 👤 اسم الكاتب -->
+  <div class="screen" id="creatorName">
+    <div class="emoji-big">👤</div>
+    <h1>من أنت؟</h1>
+    <p class="subtitle">اكتب اسمك، وهو اللي هيظهر لأصدقائك مع الاختبار</p>
+    <input type="text" class="input" id="authorNameInput" placeholder="اسمك..." maxlength="30">
+    <button class="btn primary" id="startCreateBtn">التالي ➡️</button>
+    <button class="btn ghost" id="backToWelcome1">⬅️ رجوع</button>
+  </div>
+
+  <!-- ✏️ كتابة الأسئلة -->
+  <div class="screen" id="createQuestion">
+    <div class="topbar">
+      <span id="createCounter">السؤال 1 من 15</span>
+      <span class="score-live" id="createProgressPct">0%</span>
+    </div>
+    <div class="progress"><div class="progress-fill" id="createProgress"></div></div>
+
+    <label class="label">نص السؤال</label>
+    <input type="text" class="input" id="createQuestionInput" placeholder="مثال: ما هو لوني المفضل؟" maxlength="100">
+
+    <label class="label">الخيارات — اختر الصحيح منها</label>
+    <div class="options-creator">
+      <div class="opt-row">
+        <input type="radio" name="correct" value="0">
+        <input type="text" class="input" id="opt0" placeholder="الخيار الأول" maxlength="50">
+      </div>
+      <div class="opt-row">
+        <input type="radio" name="correct" value="1">
+        <input type="text" class="input" id="opt1" placeholder="الخيار الثاني" maxlength="50">
+      </div>
+      <div class="opt-row">
+        <input type="radio" name="correct" value="2">
+        <input type="text" class="input" id="opt2" placeholder="الخيار الثالث" maxlength="50">
+      </div>
+      <div class="opt-row">
+        <input type="radio" name="correct" value="3">
+        <input type="text" class="input" id="opt3" placeholder="الخيار الرابع" maxlength="50">
+      </div>
+    </div>
+    <p class="hint">💡 اضغط على الدائرة أمام الإجابة الصحيحة</p>
+
+    <div class="btn-row">
+      <button class="btn ghost" id="prevBtn">⬅️ السابق</button>
+      <button class="btn primary" id="nextBtn">التالي ➡️</button>
+    </div>
+  </div>
+
+  <!-- 🔗 رابط المشاركة -->
+  <div class="screen" id="creatorShare">
+    <div class="emoji-big">🔗</div>
+    <h1>اختبارك جاهز!</h1>
+    <p class="subtitle">انسخ الرابط وابعته لأصدقائك على واتساب أو أي مكان 👇</p>
+    <textarea class="input link-box" id="shareLink" readonly rows="4"></textarea>
+    <button class="btn primary" id="copyLinkBtn">📋 نسخ الرابط</button>
+    <button class="btn green" id="waBtn">💬 شارك على واتساب</button>
+    <button class="btn ghost" id="editAgainBtn">✏️ تعديل الأسئلة</button>
+    <button class="btn ghost" id="newQuizBtn">🆕 اختبار جديد</button>
+  </div>
+
+  <!-- 📨 شاشة الصديق (يدخل اسمه) -->
+  <div class="screen" id="friendName">
+    <div class="emoji-big">📨</div>
+    <h1>وصلك اختبار!</h1>
+    <p class="subtitle">
+      أرسله لك <strong id="authorLabel"></strong><br>
+      اكتب اسمك علشان نشوف كم تعرفه! 😉
+    </p>
+    <input type="text" class="input" id="friendNameInput" placeholder="اسمك..." maxlength="30">
+    <button class="btn primary" id="startAnswerBtn">🚀 ابدأ الإجابة</button>
+  </div>
+
+  <!-- ❓ الإجابة -->
+  <div class="screen" id="answerQuiz">
+    <div class="topbar">
+      <span id="quizCounter">السؤال 1 / 15</span>
+      <span class="score-live" id="quizScore">النقاط: 0</span>
+    </div>
+    <div class="progress"><div class="progress-fill" id="quizProgress"></div></div>
+    <div class="question" id="quizQuestion"></div>
+    <div class="options" id="quizOptions"></div>
+  </div>
+
+  <!-- 🏆 نتيجة الصديق -->
+  <div class="screen" id="friendResult">
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-inner">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-total" id="scoreTotal">من 15</div>
+      </div>
+    </div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="btn primary" id="shareResultBtn">📤 شارك نتيجتك مع صاحب الاختبار</button>
+    <button class="btn ghost" id="createOwnBtn">✏️ اعمل اختبارك الخاص</button>
+  </div>
+
+  <!-- 👁️ عرض نتيجة صديق -->
+  <div class="screen" id="viewResult">
+    <div class="emoji-big" id="viewEmoji">🎉</div>
+    <h1>نتيجة الصديق</h1>
+    <p class="subtitle">
+      <strong id="viewFriendName"></strong> أجاب على اختبار <strong id="viewAuthorName"></strong>
+    </p>
+    <div class="score-circle" id="viewCircle">
+      <div class="score-inner">
+        <div class="score-num" id="viewPct">0%</div>
+        <div class="score-total" id="viewScore">0 / 15</div>
+      </div>
+    </div>
+    <div class="result-title" id="viewTitle"></div>
+    <div class="result-msg" id="viewMsg"></div>
+    <button class="btn primary" id="createFromViewBtn">✏️ اعمل اختبارك الخاص</button>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   إعدادات عامة
+============================================================ */
+const TOTAL_Q = 15;
+const $ = id => document.getElementById(id);
+
+/* ============================================================
+   Base64 helpers (UTF-8 + URL-safe)
+============================================================ */
+function encodeB64(obj) {
+  const str = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeB64(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function getBaseUrl() {
+  return location.href.split('#')[0];
+}
+
+/* ============================================================
+   الحالة
+============================================================ */
+let state = {
+  // Creator
+  authorName: '',
+  questions: Array.from({ length: TOTAL_Q }, () => ({ q: '', o: ['', '', '', ''], c: -1 })),
+  editIdx: 0,
+  // Friend
+  quiz: null,            // { a, q:[{q,o,c}] }
+  friendName: '',
+  currentAnswerIdx: 0,
+  score: 0,
+  // View
+  viewData: null
+};
+
+/* ============================================================
+   أدوات عامة
+============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function makeStars() {
+  const wrap = $('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 1;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    s.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    wrap.appendChild(s);
+  }
+}
+
+/* ============================================================
+   التوجيه عند فتح الصفحة
+============================================================ */
+function init() {
+  makeStars();
+  const hash = location.hash;
+
+  if (hash.startsWith('#q=')) {
+    try {
+      const data = decodeB64(hash.slice(3));
+      if (data && data.a && Array.isArray(data.q) && data.q.length === TOTAL_Q) {
+        state.quiz = data;
+        $('authorLabel').textContent = data.a;
+        showScreen('friendName');
+        return;
+      }
+    } catch (e) { console.warn('رابط اختبار غير صالح', e); }
+  }
+
+  if (hash.startsWith('#r=')) {
+    try {
+      const data = decodeB64(hash.slice(3));
+      if (data && data.a && data.f) {
+        state.viewData = data;
+        showViewResult(data);
+        return;
+      }
+    } catch (e) { console.warn('رابط نتيجة غير صالح', e); }
+  }
+
+  showScreen('welcome');
+}
+
+/* ============================================================
+   التقييمات
+============================================================ */
+function getEvaluation(pct) {
+  if (pct === 100) return { emoji: '👑', title: 'أنت تعرفني أكثر مني!', msg: 'نتيجة مثالية! 🎉 أنت صديق حقيقي ونادر.' };
+  if (pct >= 80)  return { emoji: '🌟', title: 'صديق حقيقي!', msg: 'تعرفني جيداً جداً! 🎊 بوادر علاقة قوية.' };
+  if (pct >= 60)  return { emoji: '😊', title: 'لا بأس، تعرفني نوعاً ما', msg: 'معرفتك بي جيدة لكن فيها مساحة للتحسين 😅' };
+  if (pct >= 40)  return { emoji: '🤔', title: 'نحتاج جلسة تعارف', msg: 'يبدو أن علينا قضاء وقت أطول معاً 😄' };
+  return { emoji: '😂', title: 'هل نعرف بعضنا فعلاً؟', msg: 'يبدو أنك لا تعرفني كثيراً... محتاجين لقاء قريب! ☕' };
+}
+
+/* ============================================================
+   PART 1 — Creator
+============================================================ */
+
+// زر "أنشئ اختبارك"
+$('createBtn').addEventListener('click', () => {
+  showScreen('creatorName');
+  $('authorNameInput').focus();
+});
+
+$('backToWelcome1').addEventListener('click', () => showScreen('welcome'));
+
+// زر "التالي" من اسم الكاتب
+$('startCreateBtn').addEventListener('click', () => {
+  const name = $('authorNameInput').value.trim();
+  if (!name) { alert('اكتب اسمك أولاً 😊'); $('authorNameInput').focus(); return; }
+  state.authorName = name;
+  state.editIdx = 0;
+  showScreen('createQuestion');
+  renderCreatorQuestion();
+});
+
+// ربط الأحداث مرة واحدة
+$('createQuestionInput').addEventListener('input', e => {
+  state.questions[state.editIdx].q = e.target.value;
+});
+for (let i = 0; i < 4; i++) {
+  $(`opt${i}`).addEventListener('input', e => {
+    state.questions[state.editIdx].o[i] = e.target.value;
+  });
+}
+document.querySelectorAll('input[name="correct"]').forEach(r => {
+  r.addEventListener('change', () => {
+    state.questions[state.editIdx].c = parseInt(r.value);
+  });
+});
+
+function renderCreatorQuestion() {
+  const q = state.questions[state.editIdx];
+  $('createCounter').textContent = `السؤال ${state.editIdx + 1} من ${TOTAL_Q}`;
+  $('createProgress').style.width = ((state.editIdx) / TOTAL_Q * 100) + '%';
+  $('createProgressPct').textContent = Math.round((state.editIdx) / TOTAL_Q * 100) + '%';
+
+  $('createQuestionInput').value = q.q;
+  for (let i = 0; i < 4; i++) $(`opt${i}`).value = q.o[i];
+  document.querySelectorAll('input[name="correct"]').forEach((r, i) => {
+    r.checked = (q.c === i);
+  });
+
+  $('prevBtn').style.display = state.editIdx > 0 ? 'block' : 'none';
+  $('nextBtn').textContent = state.editIdx === TOTAL_Q - 1 ? '🔗 إنشاء الرابط' : 'التالي ➡️';
+}
+
+$('prevBtn').addEventListener('click', () => {
+  if (state.editIdx > 0) {
+    state.editIdx--;
+    renderCreatorQuestion();
+  }
+});
+
+$('nextBtn').addEventListener('click', () => {
+  const q = state.questions[state.editIdx];
+  if (!q.q.trim()) { alert('اكتب نص السؤال'); $('createQuestionInput').focus(); return; }
+  for (let i = 0; i < 4; i++) {
+    if (!q.o[i].trim()) { alert(`اكتب الخيار ${i + 1}`); $(`opt${i}`).focus(); return; }
+  }
+  if (q.c < 0) { alert('اختر الإجابة الصحيحة بالضغط على الدائرة أمامها'); return; }
+
+  if (state.editIdx === TOTAL_Q - 1) {
+    generateShareLink();
+  } else {
+    state.editIdx++;
+    renderCreatorQuestion();
+  }
+});
+
+function generateShareLink() {
+  $('createProgress').style.width = '100%';
+  $('createProgressPct').textContent = '100%';
+
+  const data = {
+    a: state.authorName,
+    q: state.questions.map(x => ({ q: x.q, o: x.o, c: x.c }))
+  };
+  const link = getBaseUrl() + '#q=' + encodeB64(data);
+  $('shareLink').value = link;
+  $('copyLinkBtn').textContent = '📋 نسخ الرابط';
+  showScreen('creatorShare');
+}
+
+$('copyLinkBtn').addEven
